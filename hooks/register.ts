@@ -62,7 +62,7 @@ type Saved = {
   at: string
   note?: string
   byHelper?: true
-  copy?: { folder?: string; problem?: string }
+  copy?: { folder?: string; problem?: string; removed?: true } // a folder means the conversation itself is in it
   tellClaude?: true // reopened, and Claude has not been told yet
   over?: string // the time of the hold that was reopened
 }
@@ -188,8 +188,8 @@ async function hold($: Engine, state: 'PAUSED' | 'ARCHIVED', raw: unknown, byHel
 }
 
 const copyWords = (c: Saved['copy']) =>
-  !c ? '' : c.folder && !c.problem ? ` A copy of the conversation is in ${c.folder}.` : c.folder
-    ? ` A copy of the conversation is in ${c.folder}, but its last part could not be added (${c.problem}).`
+  !c || c.removed ? '' : c.folder && !c.problem ? ` A copy of the conversation is in ${c.folder}.` : c.folder
+    ? ` The copy of the conversation is incomplete. What could be saved is in ${c.folder} (${c.problem}).`
     : ` A copy of the conversation could not be made (${c.problem}).`
 
 // Copies the conversation and its helpers' files as they are now. Called again as an ended session winds down,
@@ -208,14 +208,21 @@ async function copyNow($: Engine): Promise<Saved['copy']> {
   if (mine?.state !== 'ARCHIVED') return undefined
   const to = mine.copy?.folder ?? `${await folder($)}/archives/${id}/${mine.at.replace(/[:.]/g, '-')}`
   let result: Saved['copy'] = { folder: to }
+  let main = !!mine.copy?.folder // whether the conversation itself has been copied
   try {
-    const { transcriptPath: from } = await $.session.info()
-    if (!from) throw new Error('Claude Code keeps no conversation file here')
-    await copyFile($, from, `${to}/${id}.jsonl`)
-    const side = from.replace(/\.jsonl$/, '')
-    if (await $.fs.exists(side)) await copyFolder($, side, `${to}/${id}`)
+    // A copy the person has deleted stays deleted.
+    if (mine.copy?.removed) return mine.copy
+    if (main && !(await $.fs.exists(`${to}/${id}.jsonl`))) result = { removed: true }
+    else {
+      const { transcriptPath: from } = await $.session.info()
+      if (!from) throw new Error('Claude Code keeps no conversation file here')
+      await copyFile($, from, `${to}/${id}.jsonl`)
+      main = true
+      const side = from.replace(/\.jsonl$/, '')
+      if (await $.fs.exists(side)) await copyFolder($, side, `${to}/${id}`)
+    }
   } catch (err) {
-    result = { ...(mine.copy?.folder && { folder: to }), problem: err instanceof Error ? err.message : String(err) }
+    result = { ...(main && { folder: to }), problem: err instanceof Error ? err.message : String(err) }
   }
   if (kept) inMemory.set(id, { ...mine, copy: result })
   else await save($, id, { ...mine, copy: result }, version).catch(() => false)
@@ -241,6 +248,11 @@ async function reopen($: Engine, seen: Hold): Promise<string> {
   try {
     const found = await readFile($, id).catch(() => undefined)
     const other = found?.saved
+    if (!found && seen.state !== 'UNREADABLE') {
+      // Another window may have written something newer that cannot be read just now, so nothing is written over it.
+      if (!inMemory.has(id)) return "Five Moves couldn't check whether this session changed, so nothing was reopened. Try again."
+      throw new Error('kept in this window only')
+    }
     if (other && (inMemory.has(id) ? other.state !== 'ACTIVE' && other.at > seen.at : other.at !== seen.at)) {
       inMemory.delete(id)
       return 'This session changed while you were deciding, so nothing was reopened. Try again.'

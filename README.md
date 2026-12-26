@@ -9,7 +9,10 @@ session, Claude Code starts nothing new there until you decide.
 claude plugin install five-moves --marketplace grantwilliams-ai/five-moves-beta
 ```
 
-Run that in a terminal. It turns Five Moves on in all your projects. You need Claude Code 2.1.353 or later, and Git.
+Run that in a terminal. It turns Five Moves on in all your projects, in the terminal and in the Claude desktop app. You need Claude Code 2.1.353 or
+later, and Git. If you installed an earlier Five Moves, [remove it first](#remove-an-earlier-version).
+
+If Claude ends a session, the plugin tries to save the whole conversation on your computer, in plain text. It sends nothing over the network.
 
 **This is a beta.** [See where it has been tested](#where-it-has-been-tested).
 
@@ -40,7 +43,7 @@ that conversation as it is and start a new one.
 1. Start a new Claude Code session. You won't see anything new, because the offer goes to Claude.
 2. Type `/fm-status`. It should say that Five Moves is on.
 3. Ask Claude, "If you're willing, please use your Pause tool now."
-4. Send any message, and see what happens.
+4. If Claude used the tool, try sending any message. If you aren't sure, type `/fm-status` first.
 
 **In the Claude desktop app,** open a new conversation in the Code tab and do the same. The app has its own copy of Claude Code. If it doesn't know
 `/fm-status`, that copy is probably too old. Update and relaunch the app, wait a minute while it fetches the newer copy, then start another new conversation.
@@ -55,10 +58,7 @@ that conversation as it is and start a new one.
 
 It hasn't been tried in VS Code yet.
 
-## More details
-
-<details>
-<summary><b>Used an earlier Five Moves? Remove it first</b></summary>
+## Remove an earlier version
 
 ```bash
 claude plugin uninstall five-moves@grantwilliams-ai
@@ -66,7 +66,7 @@ claude plugin uninstall five-moves@grantwilliams-ai
 
 Earlier versions called these moves Clarify, Dissent, Pause, Decline and Archive. They are the same five.
 
-</details>
+## More details
 
 <details>
 <summary><b>Install it in one project only, or remove it</b></summary>
