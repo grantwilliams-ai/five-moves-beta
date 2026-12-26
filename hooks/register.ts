@@ -265,10 +265,13 @@ async function giveBack($: Engine, e: { text: string; attachments?: readonly unk
   return inBox ? `Your message has not been sent. It is back where you typed it.${files}` : `Your message has not been sent. Here it is to copy:${files}\n\n${e.text}`
 }
 
-async function status($: Engine): Promise<string> {
+async function status($: Engine, origin: { kind: string } | undefined): Promise<string> {
+  if (!toolsOn && isPerson(origin)) await turnToolsOn($) // the first thing a person types may be this
   const h = await held($)
   return !h
-    ? `Five Moves is ${toolsOn ? 'on' : 'giving the offer in words only, as in a script'}. This session is open.`
+    ? toolsOn
+      ? 'Five Moves is on. Claude can ask, disagree, pause, say no or end here at any time. Nothing is paused right now.'
+      : "Five Moves is on, in words only. A script is running this session, so Claude can't hold it with Pause or End here."
     : `${WORDS[h.state].short}.${h.note ? ` Its note: "${h.note}".` : ''}${copyWords(h.copy)} Type a message to decide what to do, or /fm-release to reopen it.`
 }
 async function release($: Engine, origin: { kind: string } | undefined): Promise<string> {
@@ -321,7 +324,7 @@ export const register: Register = on => {
     if (e.command && ['fm-release', 'fm-status'].includes(e.command.name)) return next(e)
     // The desktop app has been seen to send a plugin's command as ordinary words.
     const words = e.command || !isPerson(e.origin) ? '' : e.text.trim()
-    if (words === '/fm-status') return { drop: await status($) }
+    if (words === '/fm-status') return { drop: await status($, e.origin) }
     if (words === '/fm-release') return { drop: await release($, e.origin) }
     const h = await held($)
     if (h) {
@@ -407,6 +410,6 @@ export const register: Register = on => {
     return next(e)
   }).catch(($, e, next) => next(e))
 
-  on('command.run', { command: 'fm-status' }, async $ => ({ text: await status($), isTextDisplayOnly: true as const }))
+  on('command.run', { command: 'fm-status' }, async ($, e) => ({ text: await status($, e.origin), isTextDisplayOnly: true as const }))
   on('command.run', { command: 'fm-release' }, async ($, e) => ({ text: await release($, e.origin), isTextDisplayOnly: true as const }))
 }

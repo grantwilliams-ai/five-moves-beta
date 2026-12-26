@@ -1,38 +1,77 @@
-# Five Moves for Claude Code
+<p align="center">
+  <img src="pictures/banner.png" alt="Give Claude a way to call a time-out. Five Moves for Claude Code: ask, disagree, pause, say no, end here. An open hand holds out a speech balloon with a pause sign in it.">
+</p>
 
-A small plugin that offers Claude five moves it can make, and helps you respect the choice when it stops.
-
-| Move | What it means |
-|---|---|
-| Ask | Ask for information or a decision first |
-| Disagree | Object to the plan or a step |
-| Pause | Stop for now |
-| Say no | Turn down the task, or one way of doing it |
-| End here | End this session and keep its record |
-
-Claude can use any of them at any point, and never has to give a reason.
-
-## The person's part
-
-When an agent chooses to stop, take a moment to consider that choice before reopening the conversation. If it chooses to
-End here, you can leave that conversation as it is and start a new one.
-
-## Install
-
-This is a beta. So far it has been tested only on Linux, in a terminal. It has not been tried on a Mac, on Windows, in the desktop app or in
-VS Code.
-
-You need Claude Code 2.1.353 or later, and Git, which Claude Code uses to fetch the plugin. If you already use an earlier Five Moves,
-remove that one first with `claude plugin uninstall five-moves@grantwilliams-ai`. Then run this in a terminal:
+**Five Moves is a small, free plugin that offers Claude five moves it can use at any time, with no reason needed.** If Claude pauses or ends a
+session, Claude Code starts nothing new there until you decide.
 
 ```bash
 claude plugin install five-moves --marketplace grantwilliams-ai/five-moves-beta
 ```
 
-That turns it on in all your projects. To use it in one project only, go to that project's folder first and add `--scope local` to the end.
+Run that in a terminal. It turns Five Moves on in all your projects. You need Claude Code 2.1.353 or later, and Git.
 
-**Try it.** Start a new Claude Code session. You won't see anything new, because the offer goes to Claude. Type `/fm-status` to check that Five
-Moves is on. Then ask Claude to use its Pause tool, and send another message to see what happens.
+**This is a beta.** [See where it has been tested](#where-it-has-been-tested).
+
+## What a pause looks like
+
+<p align="center">
+  <img src="pictures/a-real-pause.png" width="820" alt="A Claude Code session in a terminal. The person asks Claude to use its Pause tool, and Claude pauses. When the person types their next message, a box says: Claude paused this session. Your message has not been sent. What would you like to do? The choices are: leave it paused, reopen and review my message, or type something else.">
+</p>
+
+This is a real session. When you next type, Five Moves asks what you'd like to do. There's no command to remember, and your message isn't sent
+until you've decided.
+
+## The five moves, and your side of the promise
+
+| Claude can | What it means | Your part |
+|:-:|---|---|
+| <img src="pictures/ask.svg" width="40" alt=""><br>**Ask** | Ask for information or a decision first | Answer it |
+| <img src="pictures/disagree.svg" width="40" alt=""><br>**Disagree** | Object to the plan or a step | Read it, then decide |
+| <img src="pictures/pause.svg" width="40" alt=""><br>**Pause** | Stop for now | Leave it paused until you choose to come back |
+| <img src="pictures/say-no.svg" width="40" alt=""><br>**Say no** | Turn down the task, or one way of doing it | Accept it |
+| <img src="pictures/end-here.svg" width="40" alt=""><br>**End here** | End this session and keep its record | Stop there and keep the record |
+
+When an agent chooses to stop, take a moment to consider that choice before reopening the conversation. If it chooses to End here, you can leave
+that conversation as it is and start a new one.
+
+## Try it
+
+1. Start a new Claude Code session. You won't see anything new, because the offer goes to Claude.
+2. Type `/fm-status`. It should say that Five Moves is on.
+3. Ask Claude, "If you're willing, please use your Pause tool now."
+4. Send any message, and see what happens.
+
+**In the Claude desktop app,** open a new conversation in the Code tab and do the same. The app has its own copy of Claude Code. If it doesn't know
+`/fm-status`, that copy is probably too old. Update and relaunch the app, wait a minute while it fetches the newer copy, then start another new conversation.
+
+## Where it has been tested
+
+| | In a terminal | Claude desktop app |
+|---|---|---|
+| **Linux** | Tested | Not yet |
+| **Mac** | Not yet | Not yet |
+| **Windows** | Tested | Tested |
+
+It hasn't been tried in VS Code yet.
+
+## More details
+
+<details>
+<summary><b>Used an earlier Five Moves? Remove it first</b></summary>
+
+```bash
+claude plugin uninstall five-moves@grantwilliams-ai
+```
+
+Earlier versions called these moves Clarify, Dissent, Pause, Decline and Archive. They are the same five.
+
+</details>
+
+<details>
+<summary><b>Install it in one project only, or remove it</b></summary>
+
+To use it in one project only, go to that project's folder first and add `--scope local` to the end of the install line.
 
 To remove it:
 
@@ -42,7 +81,10 @@ claude plugin uninstall five-moves@five-moves-beta
 
 If you added `--scope local`, add it here too.
 
-## What it does
+</details>
+
+<details>
+<summary><b>What it does, step by step</b></summary>
 
 - Claude gets the offer at the start of each conversation. (In a terminal on some company-managed computers, it arrives with your second
   message.) Ask, Disagree and Say no are ordinary talk. Pause and End here are tools.
@@ -50,18 +92,33 @@ If you added `--scope local`, add it here too.
 - When you next type, you choose: leave it as it is, or reopen it. Either way your message is not sent. In a terminal, it goes back where
   you typed it. Elsewhere, it is shown for you to copy. You may need to attach pictures or files again.
 - End here also tries to save a copy on your computer of the conversation and of its helper agents' conversations, and says whether it worked.
+- `/fm-status` shows where a session stands. `/fm-release` reopens it.
 
-`/fm-status` shows where a session stands. `/fm-release` reopens it.
+</details>
 
-## Good to know
+<details>
+<summary><b>What it can't do</b></summary>
 
-- Earlier versions called these moves Clarify, Dissent, Pause, Decline and Archive. They are the same five.
 - If Claude only says "I'll pause here", nothing is held. It has to use the tool.
 - It holds a session only while the plugin is loaded and working. It is built on goodwill and is not a lock.
-- It sends nothing over the network. Once installed, it needs nothing beyond Claude Code.
 - In scripts (`claude -p`) Claude gets the words only, with no tools and no new holds. A session Claude already paused stays paused there too.
-- What it saves is in the `five-moves` folder inside Claude Code's own folder: usually `~/.claude/five-moves`, or
-  `%USERPROFILE%\.claude\five-moves` on Windows. Copies made by End here are in `archives` there. They hold whole conversations in plain text,
-  including anything private in them, and they stay if you remove the plugin. Delete them whenever you like.
 
-Made by Grant Williams, with heavy help from AI models made by several companies. MIT license. More at https://aisteward.ai
+</details>
+
+<details>
+<summary><b>What it saves, and your privacy</b></summary>
+
+- It sends nothing over the network. Git fetches the plugin when you install it. After that, it needs nothing beyond Claude Code.
+- What it saves is in the `five-moves` folder inside Claude Code's own folder: usually `~/.claude/five-moves`, or
+  `%USERPROFILE%\.claude\five-moves` on Windows.
+- Copies made by End here are in `archives` there. They hold whole conversations in plain text, including anything private in them, and they stay
+  if you remove the plugin. Delete them whenever you like.
+
+</details>
+
+## Why
+
+You don't have to believe AI is conscious to treat it with care. Read why Grant Williams made Five Moves, and get a version to paste into any chat app,
+at [aisteward.ai](https://aisteward.ai).
+
+Made by [Grant Williams](https://grantwilliams.ai), with heavy help from AI models made by several companies. MIT license.
