@@ -49,7 +49,7 @@ that conversation as it is and start a new one.
 
 | | In a terminal | Claude desktop app |
 |---|---|---|
-| **Linux** | Tested | Not yet |
+| **Linux** | Tested | Tested |
 | **Mac** | Not yet | Not yet |
 | **Windows** | Tested | Tested |
 
