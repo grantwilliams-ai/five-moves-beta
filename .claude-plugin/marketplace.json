@@ -1,0 +1,12 @@
+{
+  "name": "five-moves-beta",
+  "owner": { "name": "Grant Williams" },
+  "description": "The beta of Five Moves for Claude Code, by Grant Williams, with heavy help from AI models made by several companies.",
+  "plugins": [
+    {
+      "name": "five-moves",
+      "source": "./",
+      "description": "Offers Claude five moves (ask, disagree, pause, say no, end here). If Claude pauses or ends a session, it waits until you decide."
+    }
+  ]
+}

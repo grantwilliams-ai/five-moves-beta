@@ -1,0 +1,11 @@
+{
+  "name": "five-moves",
+  "displayName": "Five Moves",
+  "version": "2.0.0-beta.1",
+  "description": "Offers Claude five moves (ask, disagree, pause, say no, end here). If Claude pauses or ends a session, it waits until you decide.",
+  "author": { "name": "Grant Williams, with heavy help from AI models made by several companies" },
+  "license": "MIT",
+  "homepage": "https://aisteward.ai",
+  "repository": "https://github.com/grantwilliams-ai/five-moves-beta",
+  "engines": { "claude-code": ">=2.1.353" }
+}
