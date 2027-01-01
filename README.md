@@ -2,6 +2,8 @@
   <img src="pictures/banner.png" alt="Give Claude a way to call a time-out. Five Moves for Claude Code: ask, disagree, pause, say no, end here. An open hand holds out a speech balloon with a pause sign in it.">
 </p>
 
+<p align="center">Five Moves for: <b>Claude Code</b> · <a href="https://github.com/grantwilliams-ai/five-moves-opencode">OpenCode</a> · <a href="https://aisteward.ai/">all versions, and text to paste</a></p>
+
 **Five Moves is a small, free plugin that offers Claude five moves it can use at any time, with no reason needed.** If Claude pauses or ends a
 session, Claude Code starts nothing new there until you decide.
 
