@@ -1,7 +1,7 @@
 {
   "name": "five-moves",
   "displayName": "Five Moves",
-  "version": "2.0.0-beta.4",
+  "version": "2.0.0-beta.5",
   "description": "Offers Claude five moves (ask, disagree, pause, say no, end here). If Claude pauses or ends a session, it waits until you decide.",
   "author": { "name": "Grant Williams, with heavy help from AI models made by several companies" },
   "license": "MIT",

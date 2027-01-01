@@ -277,10 +277,25 @@ async function giveBack($: Engine, e: { text: string; attachments?: readonly unk
   return inBox ? `Your message has not been sent. It is back where you typed it.${files}` : `Your message has not been sent. Here it is to copy:${files}\n\n${e.text}`
 }
 
+// Whether Claude Code keeps a record of this session. A script can turn that off (--no-session-persistence).
+async function hasRecord($: Engine): Promise<boolean> {
+  const { transcriptPath } = await $.session.info()
+  for (let tries = 0; transcriptPath && tries < 5; tries++) {
+    if (tries) await $.clock.sleep(100) // it may be just being written
+    if (await $.fs.exists(transcriptPath).catch(() => true)) return true
+  }
+  return false
+}
+
 // What a script, or the agent that started one, gets in place of an answer.
 async function forScript($: Engine, h: Hold): Promise<string> {
+  const id = await $.session.id()
+  const next = !(await hasRecord($))
+    ? 'The script keeps no record of this session, so it cannot be opened again.'
+    : `${inMemory.has(id) ? 'This could not be saved, so it lasts only for this run. ' : ''}The person can open the session with: claude --resume ${id}`
+  if (h.state === 'UNREADABLE') return `Five Moves: ${WORDS.UNREADABLE.what} ${next}`
   const note = h.note ? ` Its note: "${h.note}".` : ''
-  return `Five Moves: ${WORDS[h.state].short}${h.byHelper ? ' (one of its helper agents did)' : ''}.${note} This was its own choice, not a failure, so please don't start the job again. The person can open the session with: claude --resume ${await $.session.id()}`
+  return `Five Moves: ${WORDS[h.state].short}${h.byHelper ? ' (one of its helper agents did)' : ''}.${note} This was its own choice, not a failure, so please don't start the job again. ${next}`
 }
 
 async function status($: Engine): Promise<string> {
