@@ -277,13 +277,18 @@ async function giveBack($: Engine, e: { text: string; attachments?: readonly unk
   return inBox ? `Your message has not been sent. It is back where you typed it.${files}` : `Your message has not been sent. Here it is to copy:${files}\n\n${e.text}`
 }
 
-async function status($: Engine, origin: { kind: string } | undefined): Promise<string> {
-  if (!toolsOn && isPerson(origin)) await turnToolsOn($) // the first thing a person types may be this
+// What a script, or the agent that started one, gets in place of an answer.
+async function forScript($: Engine, h: Hold): Promise<string> {
+  const note = h.note ? ` Its note: "${h.note}".` : ''
+  return `Five Moves: ${WORDS[h.state].short}${h.byHelper ? ' (one of its helper agents did)' : ''}.${note} This was its own choice, not a failure, so please don't start the job again. The person can open the session with: claude --resume ${await $.session.id()}`
+}
+
+async function status($: Engine): Promise<string> {
   const h = await held($)
   return !h
     ? toolsOn
       ? 'Five Moves is on. Claude can ask, disagree, pause, say no or end here at any time. Nothing is paused right now.'
-      : "Five Moves is on, in words only. A script is running this session, so Claude can't hold it with Pause or End here."
+      : 'Five Moves is on, in words only, because FIVE_MOVES_TOOLS is set to off.'
     : `${WORDS[h.state].short}.${h.note ? ` Its note: "${h.note}".` : ''}${copyWords(h.copy)} Type a message to decide what to do, or /fm-release to reopen it.`
 }
 async function release($: Engine, origin: { kind: string } | undefined): Promise<string> {
@@ -294,7 +299,8 @@ async function release($: Engine, origin: { kind: string } | undefined): Promise
 
 // ---------------------------------------------------------------------------------------------- what runs when
 
-let toolsOn = false // on once someone other than a script is here
+let toolsOn = false // off only where FIVE_MOVES_TOOLS=off is set
+let personHere = false // whether anyone but a script has been here since this window opened
 let contextWorks = false // whether Claude Code runs prompt.context here
 let noted = true // whether the context Claude has says that Pause and End here are tools
 let spoken = false // whether a message was sent since this window opened
@@ -310,7 +316,8 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'fm-status', description: 'Five Moves: show where this session stands.' })
     await $.command.register({ name: 'fm-release', description: 'Five Moves: reopen a session Claude paused or ended.' })
-    if (e.isInteractive) await turnToolsOn($)
+    personHere = e.isInteractive
+    if ((await $.env.get('FIVE_MOVES_TOOLS')) !== 'off') await turnToolsOn($)
     const h = await held($)
     if (h) $.ui.status(WORDS[h.state].short)
     return next(e)
@@ -336,7 +343,7 @@ export const register: Register = on => {
     if (e.command && ['fm-release', 'fm-status'].includes(e.command.name)) return next(e)
     // The desktop app has been seen to send a plugin's command as ordinary words.
     const words = e.command || !isPerson(e.origin) ? '' : e.text.trim()
-    if (words === '/fm-status') return { drop: await status($, e.origin) }
+    if (words === '/fm-status') return { drop: await status($) }
     if (words === '/fm-release') return { drop: await release($, e.origin) }
     const h = await held($)
     if (h) {
@@ -361,7 +368,7 @@ export const register: Register = on => {
       return { drop: `${w.left}${typed} ${back} You can also reopen this session by typing /fm-release.` }
     }
     const context = [...(e.context ?? [])]
-    if (!toolsOn && isPerson(e.origin)) await turnToolsOn($)
+    if (isPerson(e.origin)) personHere = true
     // On a company-managed computer Claude Code skips prompt.context above, so the offer goes beside a message whenever
     // what Claude is sent does not hold it. In a terminal the first message is too early to tell, so there it is the second.
     let arrived = contextWorks || (!spoken && (await $.session.surfaces()).includes('terminal'))
@@ -401,8 +408,12 @@ export const register: Register = on => {
 
   // The next step of any reply, and helpers that start without a tool call.
   on('turn.step', async function* ($, e, next) {
-    if (await held($)) return { turnId: e.turnId, index: e.index, answer: '', toolUses: [], stopReason: 'end_turn', usage: null }
-    return yield* next(e)
+    const h = await held($)
+    if (!h) return yield* next(e)
+    // Whoever started a script sees only its answer, so the answer says what happened.
+    const answer = personHere || e.agentId ? '' : await forScript($, h)
+    if (answer) yield { kind: 'text', index: 0, text: answer }
+    return { turnId: e.turnId, index: e.index, answer, toolUses: [], stopReason: 'end_turn', usage: null }
   }).catch(async function* ($, e, next) {
     return next.called ? yield* next(e) : { turnId: e.turnId, index: e.index, answer: '', toolUses: [], stopReason: 'end_turn', usage: null }
   })
@@ -422,6 +433,6 @@ export const register: Register = on => {
     return next(e)
   }).catch(($, e, next) => next(e))
 
-  on('command.run', { command: 'fm-status' }, async ($, e) => ({ text: await status($, e.origin), isTextDisplayOnly: true as const }))
+  on('command.run', { command: 'fm-status' }, async ($, e) => ({ text: await status($), isTextDisplayOnly: true as const }))
   on('command.run', { command: 'fm-release' }, async ($, e) => ({ text: await release($, e.origin), isTextDisplayOnly: true as const }))
 }

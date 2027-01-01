@@ -101,7 +101,8 @@ If you added `--scope local`, add it here too.
 
 - If Claude only says "I'll pause here", nothing is held. It has to use the tool.
 - It holds a session only while the plugin is loaded and working. It is built on goodwill and is not a lock.
-- In scripts (`claude -p`) Claude gets the words only, with no tools and no new holds. A session Claude already paused stays paused there too.
+- In scripts (`claude -p`) nobody is there to ask. If Claude pauses or ends the session, the script gets that as its answer, with Claude's note and how to open
+  the session, and no script can go on with it. To give Claude the words only, set `FIVE_MOVES_TOOLS=off`.
 
 </details>
 
